@@ -24,5 +24,10 @@
       "source": "/((?!assets/|favicon|manifest\\.json|sw\\.js|.*\\.(?:js|css|png|jpg|jpeg|svg|ico|webp|woff2?|json|map)$).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  }
 }
