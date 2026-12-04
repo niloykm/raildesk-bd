@@ -6,18 +6,7 @@ on:
       - main
     paths:
       - "frontEnd/**"
-      - "backEnd/**"
   workflow_dispatch:
-    inputs:
-      target:
-        description: "Target app to redeploy"
-        required: true
-        default: "all"
-        type: choice
-        options:
-          - all
-          - frontend
-          - backend
 
 permissions:
   contents: read
@@ -35,12 +24,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Trigger affected Vercel deploy hooks
+      - name: Trigger affected Vercel deploy hook
         env:
           HOOK_FRONTEND: ${{ secrets.VERCEL_DEPLOY_HOOK_FRONTEND }}
-          HOOK_BACKEND: ${{ secrets.VERCEL_DEPLOY_HOOK_BACKEND }}
           EVENT_NAME: ${{ github.event_name }}
-          DISPATCH_TARGET: ${{ inputs.target || 'all' }}
           BEFORE_SHA: ${{ github.event.before }}
           CURRENT_SHA: ${{ github.sha }}
         run: |
@@ -67,14 +54,8 @@ jobs:
             fi
           fi
 
-          if { [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ "$DISPATCH_TARGET" = "all" ] || [ "$DISPATCH_TARGET" = "frontend" ]; }; } || { [ "$EVENT_NAME" = "push" ] && printf '%s\n' "$CHANGED_FILES" | grep -qE '^frontEnd/'; }; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || { [ "$EVENT_NAME" = "push" ] && printf '%s\n' "$CHANGED_FILES" | grep -qE '^frontEnd/'; }; then
             trigger_hook "frontend" "$HOOK_FRONTEND"
           else
             echo "Skipping frontend (no changes under frontEnd/)"
-          fi
-
-          if { [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ "$DISPATCH_TARGET" = "all" ] || [ "$DISPATCH_TARGET" = "backend" ]; }; } || { [ "$EVENT_NAME" = "push" ] && printf '%s\n' "$CHANGED_FILES" | grep -qE '^backEnd/'; }; then
-            trigger_hook "backend" "$HOOK_BACKEND"
-          else
-            echo "Skipping backend (no changes under backEnd/)"
           fi

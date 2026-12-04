@@ -35,6 +35,7 @@ function getInitialDarkMode(): boolean {
   try {
     return localStorage.getItem('raildesk-theme-v2') === 'dark';
   } catch {
+    // localStorage unavailable in private browsing or blocked storage; fall back to default light theme
     return false;
   }
 }
@@ -54,7 +55,7 @@ export const App: React.FC = () => {
     try {
       localStorage.setItem('raildesk-theme-v2', darkMode ? 'dark' : 'light');
     } catch {
-      // Ignore storage restrictions
+      // localStorage unavailable in private browsing or blocked storage; skip persistence while keeping in-memory theme state
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
@@ -98,7 +99,7 @@ export const App: React.FC = () => {
         window.history.pushState({}, '', nextPath);
       }
     } catch {
-      // Ignore history API restrictions
+      // History API restricted (e.g. sandboxed iframe); URL sync is cosmetic while route state remains in React
     }
   }, []);
 

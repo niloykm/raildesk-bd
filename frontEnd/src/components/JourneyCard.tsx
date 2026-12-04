@@ -102,6 +102,7 @@ export const JourneyCard: React.FC<JourneyCardProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
+      // Clipboard API unavailable (permission denied or insecure context); keep default "Copy" label rather than showing false confirmation
       setCopied(false);
     }
   };

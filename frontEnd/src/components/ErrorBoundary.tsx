@@ -45,7 +45,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         await Promise.all(keys.map((key) => caches.delete(key)));
       }
     } catch {
-      // Ignore storage cleanup errors and force reload
+      // Service worker / Cache API cleanup failed (e.g. storage disabled); proceed with page reload anyway
     }
     window.location.reload();
   };
